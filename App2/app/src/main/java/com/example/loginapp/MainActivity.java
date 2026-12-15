@@ -150,6 +150,14 @@ public class MainActivity extends AppCompatActivity {
                         "message", "Login failed"
                 );
 
+                JSONObject user = response.optJSONObject("user");
+                String userName = user != null
+                        ? user.optString("name", "User")
+                        : "User";
+                String userEmail = user != null
+                        ? user.optString("email", email)
+                        : email;
+
                 runOnUiThread(() -> {
                     progress.setVisibility(View.GONE);
                     loginButton.setEnabled(true);
@@ -160,6 +168,8 @@ public class MainActivity extends AppCompatActivity {
                                 MainActivity.this,
                                 HomeActivity.class
                         );
+                        intent.putExtra("USER_NAME", userName);
+                        intent.putExtra("USER_EMAIL", userEmail);
                         startActivity(intent);
                         finish();
                     } else {
