@@ -6,7 +6,7 @@ Vercel project: `android-login-backend`. Source files live in `backend/` of the 
 1. Neon project `AndroidLoginApp`: run `sql/schema.sql`.
 2. Configure `DATABASE_URL` and a private, random `RATE_LIMIT_PEPPER` (at least 32 chars) in Vercel. Locally, put them in `.env.local` (ignored by Git).
 3. `npm install && npm run dev` in the `backend` directory.
-4. Create a demo user using `node --env-file=.env.local scripts/create-user.mjs` (Node 20+); use a *unique* demo password since the interactive script echoes input. No public registration API exists.
+4. Create a demo user using `node --env-file=.env.local scripts/create-user.mjs` (Node 20+); use a *unique* demo password; the interactive script masks input. No public registration API exists.
 
 ## API endpoints
 - `GET /api/health` — health only.
