@@ -1,16 +1,28 @@
-# Android Login Backend
+# Android Login API
 
-This is a Next.js REST API for the existing Android Java app in `App2/`. Deploy it separately on Vercel with **Root Directory = `backend`**.
+Vercel project: `android-login-backend`. Source files live in `backend/` of the `ADStidioFiles` repository. The current Vercel deployment was created from source files; **the GitHub repository is not linked for automatic deployment**.
 
-## Configuration
-1. Create a Neon PostgreSQL database and run `sql/schema.sql`.
-2. Set `DATABASE_URL` in Vercel (production) and in a **local** `.env.local` file. Never commit actual credentials.
-3. From `backend/`, run `npm install` and `npm run dev`.
-4. To create a test user locally: `node --env-file=.env.local scripts/create-user.mjs` (Node 20+). This simple script echoes the password, so use a **unique demo password**. Do not use it for production account creation.
-5. Test: `GET /api/health` returns `{"status":"ok",...}`; `POST /api/login` accepts `{"email":"...","password":"..."}` and returns `success: true` for valid credentials. Failed credentials return HTTP 401 and `success: false`.
+## Setup
+1. Neon project `AndroidLoginApp`: run `sql/schema.sql`.
+2. Configure `DATABASE_URL` and a private, random `RATE_LIMIT_PEPPER` (at least 32 chars) in Vercel. Locally, put them in `.env.local` (ignored by Git).
+3. `npm install && npm run dev` in the `backend` directory.
+4. Create a demo user using `node --env-file=.env.local scripts/create-user.mjs` (Node 20+); use a *unique* demo password since the interactive script echoes input. No public registration API exists.
 
-## Android
-Change `API_URL` in `App2/app/src/main/java/com/example/loginapp/MainActivity.java` to the public Vercel production domain + `/api/login`. Deployment-specific preview URLs often have Vercel Authentication and cannot be used by an ordinary Android client.
+## API endpoints
+- `GET /api/health` — health only.
+- `POST /api/login` — JSON `{"email":"...","password":"..."}`. Success includes `token` and `expiresIn:3600`.
+- `GET /api/me` — `Authorization: Bearer <token>`; obtains current user from server-side session table.
+- `POST /api/logout` — `Authorization: Bearer <token>`; removes server-side session.
 
-## Security / scope
-The API **verifies credentials only**, and does **not** establish an authenticated session or issue an access token. Do not treat `success: true` or showing HomeActivity as authorization for protected data. Before production use add proper session/token handling, server-side authorization, rate limiting, secure signup/password reset, and audit logging. Do not put database credentials or Vercel bypass secrets in the APK.
+Sessions are opaque 256-bit random bearer tokens. Only SHA-256 hashes are persisted in Postgres. Sessions expire in one hour and can be revoked. Throttling is shared across instances, enforced in Postgres, with 15-minute per-IP and per-IP-email windows. A public mobile API is still exposed; add Vercel WAF / bot-abuse monitoring for real-world use.
+
+The Android Java app does not persist the token on disk. It keeps it in the same-app activity Intent and checks `/api/me` before showing account data. If the process or task is lost, sign in again. Treat the Intent token as sensitive, do not log or export it.
+
+## Security notes
+- Never commit `.env.local`, DB credentials, Vercel bypass secrets, real passwords, or bearer tokens.
+- Use HTTPS and your public **production alias** `https://android-login-backend.vercel.app`, not the protected preview URL.
+- Don't add login data to Android logs or analytics.
+- Sessions don't survive client reinstalls and expire after one hour; no refresh tokens.
+- No signup, recovery, email verification, MFA, device attestation, or security monitoring is configured. These are needed before offering the app to untrusted public users.
+- Database role currently uses the Neon project owner; use a restricted runtime role for production hardening.
+- Run `npm audit` and Android dependency checks regularly; pin dependencies via a reviewed lockfile and test releases on device.
