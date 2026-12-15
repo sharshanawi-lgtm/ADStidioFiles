@@ -14,7 +14,7 @@ function rateBucket(kind: string, value: string): string {
   return createHmac('sha256', pepper).update(kind + ':' + value).digest('hex');
 }
 
-export async function isRateLimited(request: Request, email: string): Promise<boolean> {
+export async function isRateLimited(request: Request, email: string, purpose: 'login' | 'register' = 'login'): Promise<boolean> {
   // Vercel overwrites X-Forwarded-For to avoid client-supplied IP spoofing.
   const ip = (request.headers.get('x-forwarded-for') || 'local').split(',')[0].trim().slice(0, 64);
   const sql = getSql();
@@ -22,7 +22,7 @@ export async function isRateLimited(request: Request, email: string): Promise<bo
     ['ip', ip, 30],
     ['ip-email', ip + ':' + email, 8],
   ] as const) {
-    const bucket = rateBucket(kind, value);
+    const bucket = rateBucket(purpose + ':' + kind, value);
     const rows = await sql`
       INSERT INTO public.auth_rate_limits (bucket_hash, attempts, window_started_at)
       VALUES (${bucket}, 1, NOW())

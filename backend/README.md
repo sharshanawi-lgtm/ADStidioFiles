@@ -26,3 +26,8 @@ The Android Java app does not persist the token on disk. It keeps it in the same
 - No signup, recovery, email verification, MFA, device attestation, or security monitoring is configured. These are needed before offering the app to untrusted public users.
 - Database role currently uses the Neon project owner; use a restricted runtime role for production hardening.
 - Run `npm audit` and Android dependency checks regularly; pin dependencies via a reviewed lockfile and test releases on device.
+
+## Create account from Android
+The Android app includes `RegisterActivity`, linked from the login screen. It submits `name`, `email`, and `password` to `POST /api/register`. The backend validates inputs, throttles attempts, hashes passwords with bcrypt (cost 12), prevents duplicate emails, and stores the record in `public.users`. Success returns HTTP 201, then the Android UI returns to sign in; it does not automatically authorize or log in the new user.
+
+**Important:** This is a basic demo-registration flow, **without email-address ownership verification**. Anyone who can reach the public endpoint may create an account using an email address they enter. For production, add verified-email enrollment, abuse controls and account recovery before relying on email identity.

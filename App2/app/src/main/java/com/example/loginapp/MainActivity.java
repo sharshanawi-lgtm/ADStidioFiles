@@ -48,6 +48,10 @@ public class MainActivity extends AppCompatActivity {
         progress.setVisibility(View.GONE);
         errorText.setVisibility(View.GONE);
         loginButton.setOnClickListener(v -> login());
+        findViewById(R.id.createAccountText).setOnClickListener(v ->
+                startActivity(new Intent(this, RegisterActivity.class)));
+        String registeredEmail = getIntent().getStringExtra("REGISTERED_EMAIL");
+        if (registeredEmail != null) emailInput.setText(registeredEmail);
     }
 
     private static String readBody(InputStream stream) throws Exception {

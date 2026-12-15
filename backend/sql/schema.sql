@@ -22,3 +22,4 @@ CREATE INDEX IF NOT EXISTS auth_rate_limits_window_idx ON public.auth_rate_limit
 -- Periodically delete expired rows in a scheduled maintenance job:
 -- DELETE FROM public.auth_sessions WHERE expires_at < NOW();
 -- DELETE FROM public.auth_rate_limits WHERE window_started_at < NOW() - INTERVAL '1 day';
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_ci_unique_idx ON public.users (lower(email));

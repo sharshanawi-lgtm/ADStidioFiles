@@ -120,6 +120,17 @@
                 android:letterSpacing="0.06"
                 android:stateListAnimator="@null"
                 app:backgroundTint="@null"/>
+            <TextView
+                android:id="@+id/createAccountText"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="New here? Create an account"
+                android:textColor="#87AEFF"
+                android:textSize="14sp"
+                android:clickable="true"
+                android:focusable="true" />
             <ProgressBar
                 android:id="@+id/progress"
                 android:layout_width="36dp"
