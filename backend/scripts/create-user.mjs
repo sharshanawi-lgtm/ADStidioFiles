@@ -20,7 +20,7 @@ try {
   const password = await rl.question('New password (not shown): ');
   hideInput = false;
   stdout.write('\n');
-  if (!name || name.length > 100 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+  if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       email.length > 254 || password.length < 12 || password.length > 72) {
     throw Error('Name, valid email and a password of 12-72 characters are required');
   }
