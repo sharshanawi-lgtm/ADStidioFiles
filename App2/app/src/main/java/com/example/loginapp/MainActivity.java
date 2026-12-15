@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
 
     private static final String API_URL =
-            "https://andstidiofiles-1u1x4hlc9-android-dev-sachiya.vercel.app/api/login";
+            "https://android-login-backend.vercel.app/api/login";
 
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
@@ -155,7 +155,7 @@ public class MainActivity extends AppCompatActivity {
                     loginButton.setEnabled(true);
 
                     if (success) {
-                        // Create HomeActivity before enabling this.
+                        // Navigate only after the backend validates credentials.
                         Intent intent = new Intent(
                                 MainActivity.this,
                                 HomeActivity.class
