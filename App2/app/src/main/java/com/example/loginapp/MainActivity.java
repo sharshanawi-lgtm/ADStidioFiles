@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
 
     private static final String API_URL =
-            "andstidiofiles-1u1x4hlc9-android-dev-sachiya.vercel.app";
+            "https://andstidiofiles-1u1x4hlc9-android-dev-sachiya.vercel.app/api/login";
 
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
